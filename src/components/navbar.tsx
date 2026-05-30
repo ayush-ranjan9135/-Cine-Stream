@@ -17,27 +17,37 @@ const NAV_ITEMS = [
 export function Navbar() {
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isHidden, setIsHidden] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
 
-  // Monitor scrolling to change glass depth and calculate page progress
+  // Monitor scrolling to change glass depth, calculate page progress, and auto-hide
   useEffect(() => {
+    let lastScrollY = window.scrollY;
+
     const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+
       // Glass background effect toggle
-      if (window.scrollY > 20) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
+      setIsScrolled(currentScrollY > 20);
+
+      // Auto-hide logic: hide when scrolling down, show when scrolling up
+      if (currentScrollY > lastScrollY && currentScrollY > 100) {
+        setIsHidden(true); // Scrolling down -> hide
+      } else if (currentScrollY < lastScrollY) {
+        setIsHidden(false); // Scrolling up -> show
       }
+      
+      lastScrollY = currentScrollY;
 
       // Scroll progress indicator calculation
       const totalScroll = document.documentElement.scrollHeight - window.innerHeight;
       if (totalScroll > 0) {
-        setScrollProgress(window.scrollY / totalScroll);
+        setScrollProgress(currentScrollY / totalScroll);
       }
     };
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -49,10 +59,11 @@ export function Navbar() {
   return (
     <header
       className={cn(
-        "sticky top-0 left-0 right-0 z-40 transition-all duration-300 w-full",
+        "fixed top-0 left-0 right-0 z-40 transition-transform duration-300 w-full",
+        isHidden ? "-translate-y-full" : "translate-y-0",
         isScrolled
-          ? "bg-[#040406]/85 backdrop-blur-md border-b border-zinc-900 shadow-[0_4px_30px_rgba(0,0,0,0.4)]"
-          : "bg-transparent border-b border-transparent"
+          ? "bg-[#040406]/90 backdrop-blur-lg border-b border-zinc-900 shadow-[0_4px_30px_rgba(0,0,0,0.5)]"
+          : "bg-gradient-to-b from-black/80 to-transparent border-b border-transparent"
       )}
     >
       {/* Scroll Progress Bar */}

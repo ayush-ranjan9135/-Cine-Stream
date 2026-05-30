@@ -113,9 +113,9 @@ export function HeroCarousel({ movies }: HeroCarouselProps) {
       </div>
 
       {/* Hero Content Overlays */}
-      <div className="absolute inset-0 flex items-center z-20">
-        <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-20 flex flex-col justify-end h-full">
-          <div className="max-w-2xl md:max-w-3xl space-y-4 md:space-y-6">
+      <div className="absolute inset-0 flex items-center z-20 pointer-events-none pt-20 md:pt-28">
+        <div className="max-w-7xl mx-auto w-full px-5 sm:px-20 md:px-24 lg:px-32 pb-16 md:pb-24 flex flex-col justify-center md:justify-end h-full pointer-events-auto">
+          <div className="max-w-[85%] sm:max-w-xl md:max-w-2xl lg:max-w-3xl space-y-3 md:space-y-6">
             
             {/* Tagline / Spotlight Badge */}
             <motion.div
@@ -137,7 +137,7 @@ export function HeroCarousel({ movies }: HeroCarouselProps) {
               animate={{ opacity: 1, y: 0 }}
               key={`title-${currentIndex}`}
               transition={{ delay: 0.3 }}
-              className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tight text-white leading-none capitalize"
+              className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-black tracking-tight text-white leading-tight md:leading-none capitalize"
             >
               {currentMovie.title}
             </motion.h1>

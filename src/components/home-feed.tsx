@@ -12,9 +12,18 @@ import { Sparkles, Film, Loader2 } from "lucide-react";
 interface HomeFeedProps {
   initialPopularMovies: Movie[];
   initialTrendingMovies: Movie[];
+  hindiMovies?: Movie[];
+  koreanMovies?: Movie[];
+  frenchMovies?: Movie[];
 }
 
-export function HomeFeed({ initialPopularMovies, initialTrendingMovies }: HomeFeedProps) {
+export function HomeFeed({ 
+  initialPopularMovies, 
+  initialTrendingMovies,
+  hindiMovies = [],
+  koreanMovies = [],
+  frenchMovies = []
+}: HomeFeedProps) {
   const [movies, setMovies] = useState<Movie[]>(initialPopularMovies);
   const [page, setPage] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
@@ -74,7 +83,47 @@ export function HomeFeed({ initialPopularMovies, initialTrendingMovies }: HomeFe
         {/* 2. AI Mood Matcher section */}
         <MoodMatcher />
 
-        {/* 3. Infinite Grid Popular Feed */}
+        {/* 3. Bollywood Hits */}
+        {hindiMovies.length > 0 && (
+          <section className="space-y-8">
+            <div className="flex items-center gap-3">
+              <div className="w-1.5 h-7 rounded bg-rose-500" />
+              <h2 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
+                Bollywood Hits
+              </h2>
+            </div>
+            {/* Slice to 10 so it's a digestible row, or use a custom horizontal scroller. We'll stick to a grid for now */}
+            <MovieGrid movies={hindiMovies.slice(0, 10)} isLoading={false} />
+          </section>
+        )}
+
+        {/* 4. Asian Cinema */}
+        {koreanMovies.length > 0 && (
+          <section className="space-y-8">
+            <div className="flex items-center gap-3">
+              <div className="w-1.5 h-7 rounded bg-indigo-500" />
+              <h2 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
+                Asian Cinema
+              </h2>
+            </div>
+            <MovieGrid movies={koreanMovies.slice(0, 10)} isLoading={false} />
+          </section>
+        )}
+
+        {/* 5. European Masterpieces */}
+        {frenchMovies.length > 0 && (
+          <section className="space-y-8">
+            <div className="flex items-center gap-3">
+              <div className="w-1.5 h-7 rounded bg-amber-500" />
+              <h2 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
+                European Masterpieces
+              </h2>
+            </div>
+            <MovieGrid movies={frenchMovies.slice(0, 10)} isLoading={false} />
+          </section>
+        )}
+
+        {/* 6. Infinite Grid Popular Feed */}
         <section className="space-y-8">
           <div className="flex items-center gap-3">
             <div className="w-1.5 h-7 rounded bg-primary" />

@@ -79,12 +79,12 @@ export function MovieCard({ movie, priority = false }: MovieCardProps) {
         />
 
         {/* Backdrop Dark Vignette Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/20 opacity-60 group-hover:opacity-90 transition-opacity duration-300" />
+        <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/20 to-transparent opacity-80 group-hover:opacity-100 transition-opacity duration-300" />
 
         {/* Favorite Button (Top-Right) */}
         <button
           onClick={handleFavoriteClick}
-          className="absolute top-3.5 right-3.5 z-10 w-9 h-9 flex items-center justify-center rounded-full glass-panel hover:bg-zinc-900 border border-zinc-800/80 text-zinc-300 hover:text-white transition-all group/fav"
+          className="absolute top-3.5 right-3.5 z-20 w-9 h-9 flex items-center justify-center rounded-full glass-panel hover:bg-zinc-900 border border-zinc-800/80 text-zinc-300 hover:text-white transition-all group/fav"
           aria-label={favorited ? "Remove from favorites" : "Add to favorites"}
         >
           <motion.div
@@ -104,45 +104,32 @@ export function MovieCard({ movie, priority = false }: MovieCardProps) {
           </motion.div>
         </button>
 
-        {/* Hover Details overlay */}
-        <div className="absolute inset-0 flex flex-col justify-end p-4 md:p-5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 select-none">
+        {/* Persistent Bottom Details */}
+        <div className="absolute inset-x-0 bottom-0 p-4 md:p-5 flex flex-col justify-end z-10 bg-gradient-to-t from-zinc-950 via-zinc-950/80 to-transparent pt-12">
           
-          {/* Glass Panel wrapper */}
-          <div className="w-full glass-panel p-3.5 rounded-xl border border-white/5 shadow-2xl translate-y-4 group-hover:translate-y-0 transition-transform duration-300 ease-out">
+          <div className="transform translate-y-8 group-hover:translate-y-0 transition-transform duration-300 ease-out">
+            {/* Title */}
+            <h3 className="font-black text-base md:text-lg text-white line-clamp-1 mb-1.5 drop-shadow-md tracking-tight">
+              {movie.title}
+            </h3>
+
             {/* Rating and Year */}
-            <div className="flex items-center justify-between gap-2 text-xs mb-1.5 font-bold">
-              <span className="text-amber-500 flex items-center gap-1">
+            <div className="flex items-center gap-3 text-xs md:text-sm font-bold text-zinc-300 mb-3 opacity-90 group-hover:opacity-100 transition-opacity">
+              <span className="flex items-center gap-1 text-amber-500 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">
                 ★ {movie.vote_average ? movie.vote_average.toFixed(1) : "0.0"}
               </span>
-              <span className="text-zinc-400 flex items-center gap-1">
+              <span className="flex items-center gap-1">
                 <Calendar size={12} />
                 {releaseYear}
               </span>
             </div>
 
-            {/* Title */}
-            <h3 className="font-extrabold text-sm md:text-base text-zinc-100 line-clamp-1 mb-2">
-              {movie.title}
-            </h3>
-
-            {/* Genres */}
-            {genres.length > 0 && (
-              <div className="flex flex-wrap gap-1 mb-3">
-                {genres.map((g) => (
-                  <span
-                    key={g}
-                    className="px-2 py-0.5 rounded bg-zinc-900/80 text-[10px] text-zinc-300 border border-zinc-800/40"
-                  >
-                    {g}
-                  </span>
-                ))}
+            {/* Hover Revealed Button */}
+            <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+              <div className="w-full flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg bg-primary hover:bg-rose-600 text-white text-xs font-extrabold transition-all shadow-[0_4px_15px_rgba(225,29,72,0.4)]">
+                <Play size={14} className="fill-white" />
+                <span>Explore Details</span>
               </div>
-            )}
-
-            {/* Quick Action */}
-            <div className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-primary hover:bg-rose-600 text-white text-xs font-bold transition-all shadow-[0_4px_12px_rgba(225,29,72,0.3)]">
-              <Play size={12} className="fill-white" />
-              <span>Explore Details</span>
             </div>
           </div>
         </div>

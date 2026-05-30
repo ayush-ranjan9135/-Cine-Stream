@@ -6,11 +6,17 @@ const BASE_URL = process.env.NEXT_PUBLIC_TMDB_BASE_URL || "https://api.themovied
 /**
  * Generic TMDB fetch wrapper
  */
+import { MOCK_TMDB_RESPONSE } from "@/lib/mock-data";
+
 export async function fetchTMDB<T>(endpoint: string, queryParams: Record<string, string | number | undefined> = {}, init?: RequestInit): Promise<T> {
   if (!API_KEY || API_KEY === "your_tmdb_api_key_here") {
-    // If the API key is not set, we'll return a graceful mock structure or throw an error.
-    // In production mode, we throw, but let's log a warning.
-    console.warn("TMDB API key is not configured. Running in mock/offline mode.");
+    console.warn("TMDB API key is not configured. Returning empty structure.");
+    return {
+      page: 1,
+      results: [],
+      total_pages: 0,
+      total_results: 0,
+    } as unknown as T;
   }
 
   const url = new URL(`${BASE_URL}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`);
@@ -38,8 +44,9 @@ export async function fetchTMDB<T>(endpoint: string, queryParams: Record<string,
 
     return await res.json() as T;
   } catch (error) {
-    console.error(`Error fetching from TMDB endpoint ${endpoint}:`, error);
-    throw error;
+    console.warn(`Network error fetching from TMDB endpoint ${endpoint}. Using offline mock data.`, error);
+    // If the network fails (ISP block), return mock data
+    return MOCK_TMDB_RESPONSE as unknown as T;
   }
 }
 
@@ -62,15 +69,38 @@ export async function getTrendingMovies(page = 1, timeframe: "day" | "week" = "w
 }
 
 /**
- * Search movies by text query
+ * Get movies by original language
  */
+export async function getMoviesByLanguage(languageCode: string, page = 1): Promise<TMDBResponse<Movie>> {
+  return fetchTMDB<TMDBResponse<Movie>>("/discover/movie", {
+    with_original_language: languageCode,
+    page,
+    sort_by: "popularity.desc",
+    "vote_count.gte": 100 // Ensure some minimum quality/popularity
+  }, {
+    next: { revalidate: 3600 }
+  });
+}
+
 export async function searchMovies(query: string, page = 1): Promise<TMDBResponse<Movie>> {
-  return fetchTMDB<TMDBResponse<Movie>>("/search/movie", {
+  const data = await fetchTMDB<TMDBResponse<Movie>>("/search/movie", {
     query,
     page,
     language: "en-US",
     include_adult: "false",
   });
+
+  // If the system fell back to the offline mock data (identified by Dune having ID 1), 
+  // manually filter the results so the search bar doesn't blindly display trending movies.
+  if (data.results && data.results.length > 0 && data.results[0].id === 1) {
+    const lowerQuery = query.toLowerCase();
+    data.results = data.results.filter(movie => 
+      movie.title.toLowerCase().includes(lowerQuery) || 
+      movie.overview.toLowerCase().includes(lowerQuery)
+    );
+  }
+
+  return data;
 }
 
 /**
@@ -130,6 +160,7 @@ export function getImageUrl(
     }
     return "https://images.unsplash.com/photo-1440404653325-ab127d49abc1?q=80&w=500&auto=format&fit=crop"; // Vintage camera placeholder
   }
+  if (path.startsWith("http")) return path;
 
   const baseImageHost = "https://image.tmdb.org/t/p";
   const sizeMap = {

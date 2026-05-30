@@ -1,6 +1,6 @@
 import React from "react";
 import { HomeFeed } from "@/components/home-feed";
-import { getPopularMovies, getTrendingMovies } from "@/services/tmdb";
+import { getPopularMovies, getTrendingMovies, getMoviesByLanguage } from "@/services/tmdb";
 import { Movie } from "@/types/movie";
 import { Sparkles, AlertCircle, Terminal } from "lucide-react";
 
@@ -9,20 +9,30 @@ export const revalidate = 3600; // Revalidate every hour
 export default async function HomePage() {
   let popularMovies: Movie[] = [];
   let trendingMovies: Movie[] = [];
+  let hindiMovies: Movie[] = [];
+  let koreanMovies: Movie[] = [];
+  let frenchMovies: Movie[] = [];
   let apiKeyMissing = false;
   let apiErrorMessage = "";
 
   try {
-    const [popularRes, trendingRes] = await Promise.all([
+    const [popularRes, trendingRes, hindiRes, koreanRes, frenchRes] = await Promise.all([
       getPopularMovies(1),
       getTrendingMovies(1, "week"),
+      getMoviesByLanguage("hi", 1),
+      getMoviesByLanguage("ko", 1),
+      getMoviesByLanguage("fr", 1),
     ]);
 
     popularMovies = popularRes.results || [];
     trendingMovies = trendingRes.results || [];
+    hindiMovies = hindiRes.results || [];
+    koreanMovies = koreanRes.results || [];
+    frenchMovies = frenchRes.results || [];
 
     // Double check if we got actual data or empty results
-    if (popularMovies.length === 0 && !process.env.NEXT_PUBLIC_TMDB_API_KEY) {
+    const key = process.env.NEXT_PUBLIC_TMDB_API_KEY;
+    if (popularMovies.length === 0 && (!key || key === "your_tmdb_api_key_here")) {
       apiKeyMissing = true;
     }
   } catch (error: any) {
@@ -82,6 +92,9 @@ export default async function HomePage() {
         <HomeFeed
           initialPopularMovies={popularMovies}
           initialTrendingMovies={trendingMovies.length > 0 ? trendingMovies : popularMovies}
+          hindiMovies={hindiMovies}
+          koreanMovies={koreanMovies}
+          frenchMovies={frenchMovies}
         />
       )}
     </main>

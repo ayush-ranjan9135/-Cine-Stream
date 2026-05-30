@@ -24,50 +24,51 @@ export async function POST(req: NextRequest) {
 
     let recommendedTitle = "";
 
-    // 1. Check if Gemini API Key is configured
-    if (!GEMINI_API_KEY || GEMINI_API_KEY === "your_gemini_api_key_here") {
-      console.warn("Gemini API key not configured. Using curated heuristics fallback.");
-      
+    // 1. Determine the recommendation
+    // Attempt to use Gemini API if a custom key is provided
+    if (GEMINI_API_KEY && GEMINI_API_KEY !== "your_gemini_api_key_here") {
+      try {
+        const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+        
+        const prompt = `Suggest ONE movie based on this mood. Return ONLY the movie title. Do not write explanations, summaries, or quotes. Just the title itself.
+Mood: "${mood}"`;
+
+        const response = await fetch(geminiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }]
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error(`Gemini API failed with status ${response.status}`);
+        }
+
+        const data = await response.json();
+        const resultText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+
+        if (resultText) {
+          // Clean Gemini output from extra quotes or newlines
+          recommendedTitle = resultText.trim().replace(/^["']|["']$/g, "");
+        } else {
+          throw new Error("Empty response from Gemini");
+        }
+      } catch (err) {
+        console.warn("Gemini API call failed, falling back to heuristics:", err);
+        recommendedTitle = ""; // Reset so fallback logic takes over
+      }
+    }
+
+    // 2. Use Fallback Heuristics if Gemini wasn't configured or failed
+    if (!recommendedTitle) {
+      console.log("Using curated heuristics fallback for mood matching.");
       const lowerMood = mood.toLowerCase();
       const match = FALLBACK_RECOMMENDATIONS.find((item) =>
         item.keywords.some((keyword) => lowerMood.includes(keyword))
       );
       
       recommendedTitle = match ? match.title : "Inception"; // Default fallback
-    } else {
-      // 2. Fetch from Gemini API
-      const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`;
-      
-      const prompt = `Suggest ONE movie based on this mood. Return ONLY the movie title. Do not write explanations, summaries, or quotes. Just the title itself.
-Mood: "${mood}"`;
-
-      const response = await fetch(geminiUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [
-            {
-              parts: [{ text: prompt }]
-            }
-          ]
-        })
-      });
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error("Gemini API error details:", errorText);
-        throw new Error(`Gemini API failed with status ${response.status}`);
-      }
-
-      const data = await response.json();
-      const resultText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-
-      if (!resultText) {
-        throw new Error("Empty response from Gemini API");
-      }
-
-      // Clean Gemini output from extra quotes or newlines
-      recommendedTitle = resultText.trim().replace(/^["']|["']$/g, "");
     }
 
     // 3. Search TMDB for the recommended title
