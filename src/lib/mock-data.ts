@@ -1,6 +1,6 @@
 import { Movie, TMDBResponse } from "@/types/movie";
 
-export const MOCK_MOVIES: Movie[] = [
+export const MOCK_MOVIES = [
   {
     id: 1,
     title: "Dune: Part Two",
@@ -91,7 +91,7 @@ export const MOCK_MOVIES: Movie[] = [
     vote_average: 7.3,
     genre_ids: [28, 80, 18]
   }
-];
+] as unknown as Movie[];
 
 export const MOCK_TMDB_RESPONSE: TMDBResponse<Movie> = {
   page: 1,
